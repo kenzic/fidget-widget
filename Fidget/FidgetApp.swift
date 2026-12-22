@@ -94,14 +94,11 @@ private struct Workbench: View {
     private var header: some View {
         HStack(spacing: 10) {
             HStack(spacing: 8) {
-                ZStack {
-                    ForEach(0..<6) { i in
-                        RoundedRectangle(cornerRadius: 1).fill(accent)
-                            .frame(width: 5, height: 32)
-                            .rotationEffect(.degrees(Double(i)*30))
-                    }
-                }
-                .frame(width: 32, height: 32)
+                Image("FidgetMark")
+                    .resizable()
+                    .foregroundStyle(accent)
+                    .frame(width: 36, height: 36)
+                    .accessibilityHidden(true)
                 Text("Fidget").font(.system(size: 32,weight: .bold)).tracking(-1.55)
             }.accessibilityElement(children: .combine)
             Spacer()

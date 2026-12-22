@@ -12,6 +12,7 @@ from numpy import cos, sin, exp, pi, sqrt, abs, arctan2, maximum as mx, minimum 
 out = Path(__file__).resolve().parents[1] / 'Fidget' / 'Art'
 out.mkdir(parents=True,exist_ok=True)
 rng = np.random.default_rng(734)
+arms = (.21, .21+2*pi/3, .21-2*pi/3)
 def clamp(v): return np.clip(v,0,1)
 def rgb(c):
     if type(c)==str: return np.array(list(bytes.fromhex(c)),np.float32)
@@ -64,15 +65,18 @@ class Art:
     def shadow(self,d,blur,alpha):
         self.add(-self.r-1,'1c130e',gaussian_filter((d<=0).astype(np.float32),blur*self.n)*alpha)
     def logo(self,r,c,cy=0):
-        a=(arctan2(self.y-cy,self.x)+pi/12)%(pi/6)-pi/12
-        rad=np.hypot(self.x,self.y-cy)
-        self.add(sq(rad*cos(a),rad*sin(a),r,.095*r,.045*r),c)
+        # The spinner silhouette with open bearings, simplified for small sizes.
+        x,y=self.x,self.y-cy
+        center=np.hypot(x,y)-.46*r
+        bearing=mn.reduce([np.hypot(x-.62*r*sin(a),y+.62*r*cos(a)) for a in arms])
+        body=union(center,bearing-.38*r,.31*r)
+        self.add(mx(body,.175*r-bearing),c)
     def save(self,name): self.im.save(out/(name+'.png'))
 
 def spin():
     p=Art(400)
     x,y,r=p.x,p.y,p.r
-    centers=[(122*sin(a),-122*cos(a)) for a in (.21, .21+2*pi/3,.21-2*pi/3)]
+    centers=[(122*sin(a),-122*cos(a)) for a in arms]
     def body(y):
         d=np.hypot(x,y)-83
         for xx,yy in centers:
@@ -110,8 +114,8 @@ def spin():
     q.add(abs(q.r-44)-.7,'161617')
     q.add(abs(q.r-43)-.36,'606061')
     q.add(q.r-41,lit('303033',1-q.y/190+.041*cos(q.r*6))+s(q.noise*2))
-    q.logo(23,'101010',.8)
-    q.logo(23,'e2dfd7',-.4)
+    q.logo(26,'101010',.8)
+    q.logo(26,'e2dfd7',-.4)
     q.save('Hub')
     thumb=p.im.copy()
     thumb.alpha_composite(q.im,(384,384))
@@ -277,9 +281,16 @@ def thumbs():
         im.save(out/(name+'.png'))
 
 if __name__=='__main__' and (len(sys.argv)==1 or 'toys' in sys.argv):
+    # Match the material textures whether rendering the toys alone or the full set.
+    rng = np.random.default_rng(734)
     balls()
     pop()
     dial()
     trays()
     controls()
     thumbs()
+
+if __name__=='__main__' and (len(sys.argv)==1 or 'mark' in sys.argv):
+    mark=Art(36,n=6)
+    mark.logo(18,'000000',1)
+    mark.im.save(out.parent/'Assets.xcassets'/'FidgetMark.imageset'/'FidgetMark.png')
