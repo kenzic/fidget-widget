@@ -2,7 +2,10 @@
 # requires-python = ">=3.12,<3.15"
 # dependencies = ["numpy", "pillow", "scipy"]
 # ///
-"""Original orthographic toy art. Rebuild with uv run Tools/art.py."""
+"""Rebuild the toy art and flat marks with uv run Tools/art.py.
+
+The dimensional Jade Loop app icon is a separate, hand-selected asset.
+"""
 from pathlib import Path
 import sys
 import numpy as np
@@ -29,6 +32,35 @@ def smooth(v):
     return t*t*(3-2*t)
 def union(d,e,k): return mn(d,e)-mx(k-abs(d-e),0)**2/(4*k)
 def smoothstep(x,start,end): return smooth((x-start)/(end-start))
+
+def loop_mask():
+    # One continuous ribbon. Keep the tapered cut open at thumbnail sizes.
+    curves = [
+        (18,94, 1,80, 1,59),
+        (1,33, 34,10, 63,10),
+        (86,10, 99,24, 99,44),
+        (99,70, 81,86, 44,90),
+        (52,84, 53,70, 64,63),
+        (73,57, 83,56, 83,44),
+        (83,35, 75,29, 64,29),
+        (48,29, 18,44, 18,59),
+        (18,72, 34,79, 48,72),
+        (45,81, 43,87, 36,90),
+    ]
+    start=np.array([36,90])
+    t=np.linspace(0,1,64)[:,None]
+    points=[]
+    for x1,y1,x2,y2,x3,y3 in curves:
+        end=np.array([x3,y3])
+        path=((1-t)**3*start + 3*t*(1-t)**2*[x1,y1]
+              + 3*t*t*(1-t)*[x2,y2] + t**3*end)
+        points.extend(map(tuple,path*10))
+        start=end
+    mask=Image.new('L',(1000,1000))
+    ImageDraw.Draw(mask).polygon(points,fill=255)
+    return mask
+
+loop=loop_mask()
 
 class Art:
     def __init__(self,w,h=None,n=3):
@@ -65,12 +97,11 @@ class Art:
     def shadow(self,d,blur,alpha):
         self.add(-self.r-1,'1c130e',gaussian_filter((d<=0).astype(np.float32),blur*self.n)*alpha)
     def logo(self,r,c,cy=0):
-        # The spinner silhouette with open bearings, simplified for small sizes.
-        x,y=self.x,self.y-cy
-        center=np.hypot(x,y)-.46*r
-        bearing=mn.reduce([np.hypot(x-.62*r*sin(a),y+.62*r*cos(a)) for a in arms])
-        body=union(center,bearing-.38*r,.31*r)
-        self.add(mx(body,.175*r-bearing),c)
+        side=round(2*r*self.n)
+        stamp=Image.new('RGBA',(side,side),'#'+c)
+        stamp.putalpha(loop.resize(stamp.size,Image.Resampling.LANCZOS))
+        self.im.alpha_composite(stamp,((self.im.width-side)//2,
+                                     (self.im.height-side)//2+round(cy*self.n)))
     def save(self,name): self.im.save(out/(name+'.png'))
 
 def spin():
@@ -120,15 +151,6 @@ def spin():
     thumb=p.im.copy()
     thumb.alpha_composite(q.im,(384,384))
     thumb.resize((240,240),Image.Resampling.LANCZOS).save(out/'Spin.png')
-    icon=Image.new('RGBA',(1024,1024),'#f7f6f0')
-    obj=thumb.resize((1024,1024),Image.Resampling.LANCZOS)
-    shade=Image.new('RGBA',icon.size,'#412405')
-    shade.putalpha(obj.getchannel('A').filter(ImageFilter.GaussianBlur(26)).point(lambda v:v*.42))
-    icon.alpha_composite(shade,(1,34))
-    icon.alpha_composite(obj)
-    folder=out.parent/'Assets.xcassets'/'AppIcon.appiconset'
-    folder.mkdir(exist_ok=True,parents=True)
-    icon.convert('RGB').save(folder/'AppIcon.png')
     mask=thumb.getchannel('A').resize((600,600))
     for name,k in [('Shadow',10),('Near',3)]:
         sh=Image.new('RGBA',mask.size,'#391907')
@@ -292,5 +314,5 @@ if __name__=='__main__' and (len(sys.argv)==1 or 'toys' in sys.argv):
 
 if __name__=='__main__' and (len(sys.argv)==1 or 'mark' in sys.argv):
     mark=Art(36,n=6)
-    mark.logo(18,'000000',1)
+    mark.logo(18,'000000')
     mark.im.save(out.parent/'Assets.xcassets'/'FidgetMark.imageset'/'FidgetMark.png')

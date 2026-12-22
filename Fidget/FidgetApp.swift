@@ -3,7 +3,7 @@ import SpriteKit
 
 private let paper = Color(red: 0.957, green: 0.953, blue: 0.933)
 private let ink = Color(red: 0.15, green: 0.15, blue: 0.145)
-private let accent = Color(red: 1.0, green: 0.345, blue: 0.073)
+private let accent = Color(red: 0, green: 0.54, blue: 0.46)
 
 private extension Image {
     init(toyArt name: String) {
