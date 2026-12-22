@@ -1,3 +1,5 @@
+<img src="Fidget/Assets.xcassets/AppIcon.appiconset/AppIcon.png" alt="Jade Loop app icon" width="104" align="right">
+
 # Fidget
 
 Fidget is a collection of six pocket toys for iPhone. Pop a row of bubbles with one swipe or tilt your phone to bounce a ball around a tray. Each toy has its own sounds and haptics, the little taps you feel in your hand. Fidget works offline and remembers your last toy and settings.
@@ -28,6 +30,14 @@ Tap a toy on the bottom shelf or swipe up on the shelf to see the full collectio
 ## Install on your iPhone
 
 You’ll need a Mac with [Xcode](https://developer.apple.com/xcode/), an iPhone running **iOS 17 or later**, and an Apple Account. The project includes all the artwork and has no third-party app dependencies.
+
+### Install with a coding agent
+
+Connect your iPhone to your Mac, then copy this prompt into Codex or Claude Code running on that Mac.
+
+> Install Fidget on my iPhone. Use my existing checkout of https://github.com/kenzic/fidget-widget if available, or clone it into a new folder. Check that Xcode supports my phone and can see it. If there are multiple iPhones or signing teams, ask me which to use. Build the Fidget scheme in Fidget.xcodeproj with automatic signing. Use a unique local bundle identifier if needed. Pause for me to sign in to Apple, trust the Mac, or enable Developer Mode if prompted. Resume when I’m done, install and launch Fidget on my phone, and verify that it opens. If anything blocks installation, tell me exactly what to do next.
+
+### Install manually
 
 1. **Get the project.** On GitHub, choose **Code → Download ZIP** and unzip it, or clone the repository with Git.
 2. **Open `Fidget.xcodeproj`** in Xcode. Install iOS support if prompted. The separate `Package.swift` file is for physics tests.
