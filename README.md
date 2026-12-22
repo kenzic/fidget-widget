@@ -1,5 +1,3 @@
-<img src="Fidget/Assets.xcassets/AppIcon.appiconset/AppIcon.png" alt="Jade Loop app icon" width="104" align="right">
-
 # Fidget
 
 Fidget is a collection of six pocket toys for iPhone. Pop a row of bubbles with one swipe or tilt your phone to bounce a ball around a tray. Each toy has its own sounds and haptics, the little taps you feel in your hand. Fidget works offline and remembers your last toy and settings.
